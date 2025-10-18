@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TipEasy - Mobile Tipping App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 28px;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+            font-weight: 600;
+        }
+        
+        .page {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .welcome-card {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-card h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        
+        .welcome-card p {
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background-color: #2575fc;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a68e8;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: white;
+            color: #2575fc;
+            border: 2px solid #2575fc;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #f0f5ff;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .card h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .stat {
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2575fc;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .qr-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .tip-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .tip-amount {
+            padding: 15px;
+            text-align: center;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .tip-amount:hover {
+            background-color: #e9ecef;
+        }
+        
+        .tip-amount.selected {
+            border-color: #2575fc;
+            background-color: #e3f2fd;
+        }
+        
+        .custom-tip {
+            display: flex;
+            margin: 20px 0;
+        }
+        
+        .custom-tip input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            font-size: 16px;
+        }
+        
+        .custom-tip button {
+            padding: 15px 20px;
+            background-color: #2575fc;
+            color: white;
+            border: none;
+            border-radius: 0 10px 10px 0;
+            cursor: pointer;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-amount {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .store-item {
+            display: flex;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .store-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .store-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 15px;
+        }
+        
+        .store-item-info {
+            flex: 1;
+        }
+        
+        .store-item-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .store-item-price {
+            color: #2575fc;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .redeem-btn {
+            background-color: #2575fc;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .phone-input {
+            display: flex;
+            margin: 20px 0;
+        }
+        
+        .phone-input select {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px 0 0 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .phone-input input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+            font-size: 16px;
+        }
+        
+        .verification-code {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+        }
+        
+        .verification-code input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        
+        .profile-header {
+            text-align: center;
+            padding: 20px 0;
+        }
+        
+        .profile-pic {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #666;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #2575fc;
+            border-radius: 5px;
+            width: 65%;
+        }
+        
+        .milestone {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .milestone-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e3f2fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #2575fc;
+        }
+        
+        .milestone.unlocked .milestone-icon {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .back-button {
+            position: absolute;
+            left: 20px;
+            top: 20px;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 400px;
+            background-color: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+        }
+        
+        .footer-tab {
+            text-align: center;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px;
+        }
+        
+        .footer-tab.active {
+            color: #2575fc;
+        }
+        
+        .footer-tab i {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .footer-tab span {
+            font-size: 12px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="back-button" id="backButton" style="display: none;">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="logo">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>TipEasy</span>
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="tab active" data-page="home">Home</div>
+            <div class="tab" data-page="history">History</div>
+            <div class="tab" data-page="store">Store</div>
+            <div class="tab" data-page="profile">Profile</div>
+        </div>
+        
+        <!-- Home Page -->
+        <div class="page active" id="home">
+            <div class="welcome-card">
+                <h2>Welcome, Sarah!</h2>
+                <p>Ready to receive tips? Show your QR code to customers.</p>
+                <button class="btn btn-primary" id="showQRCode">Show My QR Code</button>
+            </div>
+            
+            <div class="card">
+                <h3>Your Stats</h3>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="stat-value">$247</div>
+                        <div class="stat-label">Total Earned</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">18</div>
+                        <div class="stat-label">Tips Received</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">125</div>
+                        <div class="stat-label">Credits</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Recent Activity</h3>
+                <div class="history-item">
+                    <div>
+                        <div>From James</div>
+                        <div style="font-size: 12px; color: #666;">Today, 2:30 PM</div>
+                    </div>
+                    <div class="history-amount">$15.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Maria</div>
+                        <div style="font-size: 12px; color: #666;">Yesterday, 5:15 PM</div>
+                    </div>
+                    <div class="history-amount">$10.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Alex</div>
+                        <div style="font-size: 12px; color: #666;">Yesterday, 11:30 AM</div>
+                    </div>
+                    <div class="history-amount">$20.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- History Page -->
+        <div class="page" id="history">
+            <div class="card">
+                <h3>Tip History</h3>
+                <div class="history-item">
+                    <div>
+                        <div>From James</div>
+                        <div style="font-size: 12px; color: #666;">Today, 2:30 PM</div>
+                    </div>
+                    <div class="history-amount">$15.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Maria</div>
+                        <div style="font-size: 12px; color: #666;">Yesterday, 5:15 PM</div>
+                    </div>
+                    <div class="history-amount">$10.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Alex</div>
+                        <div style="font-size: 12px; color: #666;">Yesterday, 11:30 AM</div>
+                    </div>
+                    <div class="history-amount">$20.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Robert</div>
+                        <div style="font-size: 12px; color: #666;">Oct 12, 4:45 PM</div>
+                    </div>
+                    <div class="history-amount">$25.00</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <div>From Jennifer</div>
+                        <div style="font-size: 12px; color: #666;">Oct 11, 1:20 PM</div>
+                    </div>
+                    <div class="history-amount">$12.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Store Page -->
+        <div class="page" id="store">
+            <div class="card">
+                <h3>Redeem Your Credits</h3>
+                <p style="margin-bottom: 15px; color: #666;">You have <strong>125 credits</strong> available</p>
+                
+                <div class="store-item">
+                    <div class="store-item-img">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-sign" style="font-size: 30px; color: #666;"></i>
+                        </div>
+                    </div>
+                    <div class="store-item-info">
+                        <div class="store-item-title">Professional Acrylic Sign</div>
+                        <div class="store-item-price">100 credits</div>
+                        <button class="redeem-btn">Redeem</button>
+                    </div>
+                </div>
+                
+                <div class="store-item">
+                    <div class="store-item-img">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-qrcode" style="font-size: 30px; color: #666;"></i>
+                        </div>
+                    </div>
+                    <div class="store-item-info">
+                        <div class="store-item-title">QR Code Stand</div>
+                        <div class="store-item-price">75 credits</div>
+                        <button class="redeem-btn">Redeem</button>
+                    </div>
+                </div>
+                
+                <div class="store-item">
+                    <div class="store-item-img">
+                        <div style="width: 80px; height: 80px; background-color: #e0e0e0; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-tshirt" style="font-size: 30px; color: #666;"></i>
+                        </div>
+                    </div>
+                    <div class="store-item-info">
+                        <div class="store-item-title">Branded T-Shirt</div>
+                        <div class="store-item-price">50 credits</div>
+                        <button class="redeem-btn">Redeem</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Profile Page -->
+        <div class="page" id="profile">
+            <div class="profile-header">
+                <div class="profile-pic">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2>Sarah Johnson</h2>
+                <p>Hair Stylist</p>
+            </div>
+            
+            <div class="card">
+                <h3>Milestone Progress</h3>
+                <p style="margin-bottom: 10px;">Next reward: 150 credits</p>
+                <div class="progress-bar">
+                    <div class="progress"></div>
+                </div>
+                
+                <div class="milestone unlocked">
+                    <div class="milestone-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">First Tip</div>
+                        <div style="font-size: 12px; color: #666;">Receive your first tip</div>
+                    </div>
+                </div>
+                
+                <div class="milestone unlocked">
+                    <div class="milestone-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">5 Tips</div>
+                        <div style="font-size: 12px; color: #666;">Receive 5 tips</div>
+                    </div>
+                </div>
+                
+                <div class="milestone">
+                    <div class="milestone-icon">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">$100 Earned</div>
+                        <div style="font-size: 12px; color: #666;">Earn $100 in total tips</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Account Settings</h3>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;">Edit Profile</button>
+                <button class="btn btn-secondary" style="margin-bottom: 10px;">Payment Methods</button>
+                <button class="btn btn-secondary">Sign Out</button>
+            </div>
+        </div>
+        
+        <!-- QR Code Page -->
+        <div class="page" id="qrCodePage">
+            <div class="qr-container">
+                <h2>Your QR Code</h2>
+                <p style="margin-bottom: 20px; color: #666;">Show this to customers to receive tips</p>
+                
+                <div class="qr-code">
+                    <div>QR Code Image</div>
+                </div>
+                
+                <button class="btn btn-secondary" id="shareQRCode">
+                    <i class="fas fa-share-alt"></i> Share QR Code
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3>How it works</h3>
+                <p style="margin-bottom: 10px;">1. Show your QR code to customers</p>
+                <p style="margin-bottom: 10px;">2. They scan it with their phone camera</p>
+                <p style="margin-bottom: 10px;">3. They enter tip amount and pay</p>
+                <p>4. You receive the tip instantly</p>
+            </div>
+        </div>
+        
+        <!-- Tip Payment Page -->
+        <div class="page" id="tipPaymentPage">
+            <div class="card">
+                <h3>Tip Sarah Johnson</h3>
+                <p style="text-align: center; margin-bottom: 20px; color: #666;">Hair Stylist at StyleCuts Salon</p>
+                
+                <div class="tip-amounts">
+                    <div class="tip-amount" data-amount="5">$5</div>
+                    <div class="tip-amount" data-amount="10">$10</div>
+                    <div class="tip-amount" data-amount="15">$15</div>
+                    <div class="tip-amount" data-amount="20">$20</div>
+                    <div class="tip-amount" data-amount="25">$25</div>
+                    <div class="tip-amount" data-amount="30">$30</div>
+                </div>
+                
+                <div class="custom-tip">
+                    <input type="number" placeholder="Custom amount" id="customTipAmount">
+                    <button id="setCustomTip">Set</button>
+                </div>
+                
+                <button class="btn btn-primary" id="processPayment" style="margin-top: 20px;">Send Tip</button>
+            </div>
+            
+            <div class="card">
+                <h3>Payment Method</h3>
+                <div style="display: flex; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee;">
+                    <div style="width: 40px; height: 40px; background-color: #f0f0f0; border-radius: 5px; display: flex; align-items: center; justify-content: center; margin-right: 15px;">
+                        <i class="fab fa-cc-visa" style="font-size: 20px; color: #1a1f71;"></i>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">Visa ending in 4321</div>
+                        <div style="font-size: 12px; color: #666;">Expires 05/2025</div>
+                    </div>
+                </div>
+                
+                <div style="padding: 15px 0;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">Add New Card</div>
+                    <button class="btn btn-secondary">Add Payment Method</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Page -->
+        <div class="page active" id="loginPage">
+            <div class="welcome-card">
+                <h2>Welcome to TipEasy</h2>
+                <p>Receive tips directly from your customers</p>
+            </div>
+            
+            <div class="card">
+                <h3>Sign In</h3>
+                <p style="margin-bottom: 20px; color: #666;">Enter your phone number to continue</p>
+                
+                <div class="phone-input">
+                    <select>
+                        <option>+1</option>
+                        <option>+44</option>
+                        <option>+61</option>
+                    </select>
+                    <input type="tel" placeholder="Phone number" id="phoneNumber">
+                </div>
+                
+                <button class="btn btn-primary" id="sendVerification">Send Verification Code</button>
+            </div>
+        </div>
+        
+        <!-- Verification Page -->
+        <div class="page" id="verificationPage">
+            <div class="card">
+                <h3>Enter Verification Code</h3>
+                <p style="margin-bottom: 20px; color: #666;">We sent a code to +1 (555) 123-4567</p>
+                
+                <div class="verification-code">
+                    <input type="text" maxlength="1">
+                    <input type="text" maxlength="1">
+                    <input type="text" maxlength="1">
+                    <input type="text" maxlength="1">
+                    <input type="text" maxlength="1">
+                    <input type="text" maxlength="1">
+                </div>
+                
+                <button class="btn btn-primary" id="verifyCode" style="margin-top: 20px;">Verify</button>
+                
+                <p style="text-align: center; margin-top: 20px; color: #666;">
+                    Didn't receive the code? <a href="#" style="color: #2575fc;">Resend</a>
+                </p>
+            </div>
+        </div>
+        
+        <footer>
+            <div class="footer-tab active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="footer-tab" data-page="history">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </div>
+            <div class="footer-tab" data-page="store">
+                <i class="fas fa-store"></i>
+                <span>Store</span>
+            </div>
+            <div class="footer-tab" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </footer>
+        
+        <div class="notification" id="notification">
+            Tip sent successfully!
+        </div>
+    </div>
+
+    <script>
+        // Navigation between pages
+        document.querySelectorAll('.tab, .footer-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const pageId = tab.getAttribute('data-page');
+                
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // Show selected page
+                document.getElementById(pageId).classList.add('active');
+                
+                // Update active tab
+                document.querySelectorAll('.tab, .footer-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                tab.classList.add('active');
+                
+                // Show/hide back button
+                if (pageId === 'qrCodePage' || pageId === 'tipPaymentPage') {
+                    document.getElementById('backButton').style.display = 'block';
+                } else {
+                    document.getElementById('backButton').style.display = 'none';
+                }
+            });
+        });
+        
+        // Back button functionality
+        document.getElementById('backButton').addEventListener('click', () => {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show home page
+            document.getElementById('home').classList.add('active');
+            
+            // Update active tab
+            document.querySelectorAll('.tab, .footer-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            document.querySelector('[data-page="home"]').classList.add('active');
+            
+            // Hide back button
+            document.getElementById('backButton').style.display = 'none';
+        });
+        
+        // Show QR code page
+        document.getElementById('showQRCode').addEventListener('click', () => {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show QR code page
+            document.getElementById('qrCodePage').classList.add('active');
+            
+            // Show back button
+            document.getElementById('backButton').style.display = 'block';
+        });
+        
+        // Tip amount selection
+        document.querySelectorAll('.tip-amount').forEach(amount => {
+            amount.addEventListener('click', () => {
+                // Remove selected class from all amounts
+                document.querySelectorAll('.tip-amount').forEach(a => {
+                    a.classList.remove('selected');
+                });
+                
+                // Add selected class to clicked amount
+                amount.classList.add('selected');
+                
+                // Set custom tip input value
+                document.getElementById('customTipAmount').value = amount.getAttribute('data-amount');
+            });
+        });
+        
+        // Set custom tip amount
+        document.getElementById('setCustomTip').addEventListener('click', () => {
+            const customAmount = document.getElementById('customTipAmount').value;
+            if (customAmount) {
+                // Remove selected class from all amounts
+                document.querySelectorAll('.tip-amount').forEach(a => {
+                    a.classList.remove('selected');
+                });
+            }
+        });
+        
+        // Process payment
+        document.getElementById('processPayment').addEventListener('click', () => {
+            const selectedAmount = document.querySelector('.tip-amount.selected');
+            const customAmount = document.getElementById('customTipAmount').value;
+            
+            let amount = 0;
+            if (selectedAmount) {
+                amount = selectedAmount.getAttribute('data-amount');
+            } else if (customAmount) {
+                amount = customAmount;
+            }
+            
+            if (amount > 0) {
+                // Show notification
+                const notification = document.getElementById('notification');
+                notification.textContent = `Tip of $${amount} sent successfully!`;
+                notification.style.display = 'block';
+                
+                // Hide notification after 3 seconds
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+                
+                // Go back to home page
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById('home').classList.add('active');
+                
+                document.querySelectorAll('.tab, .footer-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                document.querySelector('[data-page="home"]').classList.add('active');
+                
+                document.getElementById('backButton').style.display = 'none';
+            } else {
+                alert('Please select or enter a tip amount');
+            }
+        });
+        
+        // Send verification code
+        document.getElementById('sendVerification').addEventListener('click', () => {
+            const phoneNumber = document.getElementById('phoneNumber').value;
+            if (phoneNumber) {
+                // Hide login page and show verification page
+                document.getElementById('loginPage').classList.remove('active');
+                document.getElementById('verificationPage').classList.add('active');
+            } else {
+                alert('Please enter your phone number');
+            }
+        });
+        
+        // Verify code and login
+        document.getElementById('verifyCode').addEventListener('click', () => {
+            // Hide verification page and show home page
+            document.getElementById('verificationPage').classList.remove('active');
+            document.getElementById('home').classList.add('active');
+            
+            // Update active tab
+            document.querySelectorAll('.tab, .footer-tab').forEach(t => {
+                t.classList.remove('active');
+            });
+            document.querySelector('[data-page="home"]').classList.add('active');
+        });
+        
+        // Auto-advance verification code inputs
+        const verificationInputs = document.querySelectorAll('.verification-code input');
+        verificationInputs.forEach((input, index) => {
+            input.addEventListener('input', () => {
+                if (input.value.length === 1 && index < verificationInputs.length - 1) {
+                    verificationInputs[index + 1].focus();
+                }
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && input.value.length === 0 && index > 0) {
+                    verificationInputs[index - 1].focus();
+                }
+            });
+        });
+        
+        // Share QR code
+        document.getElementById('shareQRCode').addEventListener('click', () => {
+            alert('QR code sharing functionality would be implemented here');
+        });
+        
+        // Redeem buttons in store
+        document.querySelectorAll('.redeem-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                alert('Item redemption functionality would be implemented here');
+            });
+        });
+    </script>
+</body>
+</html>
